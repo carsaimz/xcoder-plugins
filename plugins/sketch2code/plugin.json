@@ -1,0 +1,24 @@
+{
+  "id": "xcoder.sketch2code",
+  "name": "Sketch2Code",
+  "main": "main.js",
+  "version": "1.0.0",
+  "icon": "icon.png",
+  "readme": "readme.md",
+  "author": {
+    "name": "Xcoder Team",
+    "github": "carsaimz"
+  },
+  "license": "MIT",
+  "keywords": [
+    "sketch",
+    "design",
+    "wireframe",
+    "html",
+    "css",
+    "ui",
+    "responsive",
+    "canvas"
+  ],
+  "supported_editor": "all"
+}
