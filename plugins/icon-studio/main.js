@@ -65,14 +65,18 @@
                         ".ics-toolbar .ics-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 8px;border-radius:6px;background:transparent;border:1px solid transparent;color:inherit;cursor:pointer;font-size:13px}",
                         ".ics-toolbar .ics-btn.active{background:rgba(120,120,255,.18);border-color:rgba(120,120,255,.45)}",
                         ".ics-stage{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;align-items:center;gap:10px;background:repeating-conic-gradient(#0000 0% 25%,rgba(128,128,128,.08) 0% 50%) 0 0/16px 16px}",
-                        ".ics-canvas{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);touch-action:none;cursor:crosshair}",
+                        ".ics-canvas{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);touch-action:none;cursor:crosshair;image-rendering:pixelated}",
                         ".ics-preview{display:flex;gap:10px;align-items:flex-end}",
                         ".ics-preview .ics-chip{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;opacity:.8}",
                         ".ics-props{padding:6px 8px;border-top:1px solid rgba(128,128,128,.25);display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}",
                         ".ics-props label{display:inline-flex;align-items:center;gap:4px}",
                         ".ics-props input[type=color]{width:26px;height:24px;padding:0;border:1px solid rgba(128,128,128,.35);border-radius:4px;background:transparent}",
                         ".ics-props input[type=number]{max-width:64px;padding:3px 6px;border-radius:4px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit}",
-                        ".ics-out{height:32%;border-top:1px solid rgba(128,128,128,.25);display:flex;flex-direction:column;min-height:100px}",
+                        ".ics-out{height:30%;max-height:45%;border-top:1px solid rgba(128,128,128,.25);display:flex;flex-direction:column;min-height:100px}",
+                        ".ics-out.collapsed{height:auto;min-height:0;flex:0 0 auto}",
+                        ".ics-out.collapsed .ics-out pre,.ics-out.collapsed .ics-preview{display:none}",
+                        ".ics-out-toggle{display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border-radius:6px;background:transparent;border:1px solid transparent;color:inherit;cursor:pointer;font-size:12px}",
+                        ".ics-out-toggle.active{background:rgba(120,120,255,.18)}",
                         ".ics-out-head{display:flex;gap:4px;align-items:center;padding:4px 6px;flex-wrap:wrap}",
                         ".ics-out pre{flex:1;overflow:auto;margin:0;padding:8px;font-size:11px;line-height:1.5;background:rgba(128,128,128,.07);white-space:pre;user-select:text}",
                         ".ics-status{padding:3px 8px;font-size:11px;opacity:.75}",
@@ -114,10 +118,24 @@
 
         // ------------------------------------------------------------ drawing
 
+        /** Fits the grid into the stage: the drawing area always fills the
+         * available window instead of being a fixed 432px square. */
+        function fitZoom() {
+                if (!$canvas || !$canvas.parentElement) return;
+                var stage = $canvas.parentElement;
+                var availW = Math.max(stage.clientWidth - 24, 120);
+                var availH = Math.max(stage.clientHeight - 70, 120);
+                var fitted = Math.floor(Math.min(availW, availH) / gridSize);
+                zoom = Math.max(4, Math.min(28, fitted));
+        }
+
         function resizeCanvas() {
                 if (!$canvas) return;
+                fitZoom();
                 $canvas.width = gridSize * zoom;
                 $canvas.height = gridSize * zoom;
+                $canvas.style.width = $canvas.width + "px";
+                $canvas.style.height = $canvas.height + "px";
                 draw();
         }
 
@@ -168,9 +186,11 @@
                 }
             }
 
+        /** NOTE: called inside draw()'s zoom-scaled context — coordinates are
+         * grid units. The previous double ctx.scale(zoom, zoom) compounded to
+         * zoom² and pushed every shape off-canvas (nothing was visible). */
         function drawShape(s, isSelected) {
                 ctx.save();
-                ctx.scale(zoom, zoom);
                 ctx.lineCap = s.rounded ? "round" : "butt";
                 ctx.lineJoin = "round";
                 if (s.type === "rect") {
@@ -732,6 +752,17 @@
                 var outWrap = el("div", "ics-out");
                 var outHead = el("div", "ics-out-head");
                 outHead.appendChild(el("strong", "", "SVG"));
+                var outToggle = el("button", "ics-out-toggle active");
+                outToggle.type = "button";
+                outToggle.appendChild(icon("chevron-down"));
+                outToggle.appendChild(document.createTextNode(t("ics output", "Code & preview")));
+                outToggle.addEventListener("click", function () {
+                        var collapsed = outWrap.classList.toggle("collapsed");
+                        outToggle.classList.toggle("active", !collapsed);
+                        if (!collapsed) showCode();
+                        else resizeCanvas();
+                });
+                outHead.appendChild(outToggle);
                 var refresh = el("button", "ics-btn");
                 refresh.type = "button";
                 refresh.appendChild(icon("refresh"));
@@ -746,7 +777,13 @@
                 outWrap.appendChild($code);
                 root.appendChild(outWrap);
 
+                window.addEventListener("resize", onWinResize);
+
                 renderProps();
+        }
+
+        function onWinResize() {
+                if (page && page.isConnected) resizeCanvas();
         }
 
         function openPage() {
@@ -813,6 +850,7 @@
                 xcoder.setPluginUnmount(PLUGIN_ID, function () {
                         xcoder.removeCommand("icon-studio:open");
                         try { sidebarAppsApi.remove("plugin-icon-studio"); } catch (e) {}
+                        window.removeEventListener("resize", onWinResize);
                         var style = document.getElementById(CSS_ID);
                         if (style) style.remove();
                         page = null;

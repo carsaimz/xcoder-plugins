@@ -69,7 +69,11 @@
                         ".skc-props label{display:inline-flex;align-items:center;gap:4px}",
                         ".skc-props input[type=text],.skc-props input[type=number]{max-width:110px;padding:3px 6px;border-radius:4px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit}",
                         ".skc-props input[type=color]{width:26px;height:24px;padding:0;border:1px solid rgba(128,128,128,.35);border-radius:4px;background:transparent}",
-                        ".skc-out{height:38%;border-top:1px solid rgba(128,128,128,.25);display:flex;flex-direction:column;min-height:120px}",
+                        ".skc-out{height:30%;max-height:45%;border-top:1px solid rgba(128,128,128,.25);display:flex;flex-direction:column;min-height:100px}",
+                        ".skc-out.collapsed{height:auto;min-height:0;flex:0 0 auto}",
+                        ".skc-out.collapsed .skc-out pre{display:none}",
+                        ".skc-out-toggle{display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border-radius:6px;background:transparent;border:1px solid transparent;color:inherit;cursor:pointer;font-size:12px}",
+                        ".skc-out-toggle.active{background:rgba(120,120,255,.18)}",
                         ".skc-out-head{display:flex;gap:4px;align-items:center;padding:4px 6px;flex-wrap:wrap}",
                         ".skc-out pre{flex:1;overflow:auto;margin:0;padding:8px;font-size:11px;line-height:1.5;background:rgba(128,128,128,.07);white-space:pre;user-select:text}",
                         ".skc-status{padding:3px 8px;font-size:11px;opacity:.75}",
@@ -103,7 +107,7 @@
                 return {
                         fill: "#e8eefc",
                         stroke: "#5b7fd4",
-                        strokeWidth: 2,
+                        strokeWidth: 3,
                         radius: 8,
                         text: "Text",
                         fontSize: 16,
@@ -119,7 +123,7 @@
                 var pad = 24;
                 var availW = $canvas.parentElement.clientWidth - pad;
                 var availH = Math.max($canvas.parentElement.clientHeight - pad, 200);
-                scale = Math.min(availW / designW, availH / designH, 1.6);
+                scale = Math.min(availW / designW, availH / designH, 2);
                 scale = Math.max(scale, 0.2);
                 $canvas.width = Math.round(designW * scale);
                 $canvas.height = Math.round(designH * scale);
@@ -159,7 +163,10 @@
                 ctx.save();
                 if (s.type === "line") {
                         ctx.strokeStyle = s.stroke;
-                        ctx.lineWidth = Math.max(1, s.strokeWidth);
+                        // strokes are drawn in SCREEN pixels (divide by scale)
+                        // so the canvas shows exactly the thickness the generated
+                        // CSS border will have — thin faint strokes are gone
+                        ctx.lineWidth = Math.max(1, s.strokeWidth) / scale;
                         ctx.beginPath();
                         ctx.moveTo(s.x, s.y);
                         ctx.lineTo(s.x + s.w, s.y + s.h);
@@ -171,7 +178,7 @@
                                 ctx.fillStyle = "transparent";
                         }
                         ctx.strokeStyle = s.stroke;
-                        ctx.lineWidth = Math.max(1, s.strokeWidth);
+                        ctx.lineWidth = Math.max(1, s.strokeWidth) / scale;
                         ctx.beginPath();
                         if (s.type === "ellipse") {
                                 var cx = s.x + s.w / 2;
@@ -205,7 +212,7 @@
                 if (isSelected) {
                         ctx.strokeStyle = "#8a5cf6";
                         ctx.setLineDash([4, 3]);
-                        ctx.lineWidth = 1.5;
+                        ctx.lineWidth = 1.5 / scale;
                         ctx.strokeRect(s.x - 3, s.y - 3, (s.w || 0) + 6, (s.h || s.strokeWidth || 1) + 6);
                 }
                 ctx.restore();
@@ -717,9 +724,26 @@
                 root.appendChild($props);
 
                 // output
-                var outWrap = el("div", "skc-out");
+                var outWrap = el("div", "skc-out collapsed");
                 var outHead = el("div", "skc-out-head");
                 outHead.appendChild(el("strong", "", "HTML + CSS"));
+                var outToggle = el("button", "skc-out-toggle");
+                outToggle.type = "button";
+                outToggle.appendChild(icon("chevron-down"));
+                outToggle.appendChild(document.createTextNode(t("skc output", "Show code")));
+                outToggle.addEventListener("click", function () {
+                        var collapsed = outWrap.classList.toggle("collapsed");
+                        outToggle.classList.toggle("active", !collapsed);
+                        outToggle.replaceChildren();
+                        outToggle.appendChild(icon("chevron-down"));
+                        outToggle.appendChild(document.createTextNode(
+                                collapsed ? t("skc output", "Show code") : t("skc hide output", "Hide code"),
+                        ));
+                        if (!collapsed) showOutput();
+                        else resizeCanvas();
+                }
+                );
+                outHead.appendChild(outToggle);
                 var refresh = el("button", "skc-btn");
                 refresh.type = "button";
                 refresh.appendChild(icon("refresh"));
@@ -734,7 +758,13 @@
                 outWrap.appendChild($out);
                 root.appendChild(outWrap);
 
+                window.addEventListener("resize", onWinResize);
+
                 renderProps();
+        }
+
+        function onWinResize() {
+                if (page && page.isConnected) resizeCanvas();
         }
 
         function openPage() {
@@ -798,6 +828,7 @@
                 xcoder.setPluginUnmount(PLUGIN_ID, function () {
                         xcoder.removeCommand("sketch2code:open");
                         try { sidebarAppsApi.remove("plugin-sketch2code"); } catch (e) {}
+                        window.removeEventListener("resize", onWinResize);
                         var style = document.getElementById(CSS_ID);
                         if (style) style.remove();
                         page = null;

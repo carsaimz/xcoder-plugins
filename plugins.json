@@ -31,11 +31,11 @@
     {
       "id": "xcoder.inspector",
       "name": "Inspector",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "description": "DevTools-grade inspection for any page, inside the editor: an expandable **Elements** DOM tree (tap to open nodes, long-press for box/computed styles/outer HTML), a **Console** tab capturing log/warn/error/info/debug + page errors + unhandled rejections with a «run JS» input, a **Network** tab with every fetch/XHR (method, status, timing, type filters), **Search** by CSS selector with on-page highlight and a **Storage** tab (localStorage, sessionStorage, cookies) with value preview, copy and per-entry delete. The page loads in a hidden WebView with capture injected at document-start — nothing leaves the device.\n\n## Usage\nInstall, then tap the **Inspector** icon in the sidebar (or run `Inspector: open`), paste an address and tap the magnifier.\n\n## Português\n**Inspector**: inspecção estilo DevTools de qualquer página — árvore de Elementos, Consola capturada (com «executar JS» na página), Rede (fetch/XHR com filtros), Procura por seletor CSS com destaque e Armazenamento (localStorage, sessionStorage, cookies). A página carrega numa WebView oculta com captura document-start — nada sai do dispositivo.",
-      "changelogs": "### 1.1.0\n- Storage tab: localStorage / sessionStorage / cookies with value preview, copy and per-entry delete.\n\n### 1.0.0\n- Initial release on the Xcoder Marketplace — the former core tool, now an installable plugin.",
+      "changelogs": "### 1.4.0\n- **Elements is finally readable everywhere**: the tool now ships a self-contained VS Code Dark+ palette (dark background, light text) instead of relying on app theme variables — rows, tags, console and tabs are visible on any device and any theme.\n- Inspecting a node (long-press, or tapping a text line) opens a **Details drawer inside the Elements tab** — no more jumping to the Search tab.\n- DevTools-style labels: tag names in teal, `#id` in blue, `.classes` in sand — easier to scan.\n- Text nodes are now correctly recognized (`#text` rows) and expand/collapse works with clear chevrons.\n\n### 1.1.0\n- Storage tab: localStorage / sessionStorage / cookies with value preview, copy and per-entry delete.\n\n### 1.0.0\n- Initial release on the Xcoder Marketplace — the former core tool, now an installable plugin.",
       "author": {
-        "name": "Xcoder Team",
+        "name": "Carsai Mozambique",
         "github": "carsaimz"
       },
       "author_verified": true,
@@ -1231,11 +1231,11 @@
     {
       "id": "xcoder.sketch2code",
       "name": "Sketch2Code",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Draw a UI sketch on the canvas (rect, ellipse, line, text — full touch, undo) and export clean **responsive HTML + CSS**: percentage-based geometry inside an aspect-ratio container, text shapes become h2/h3/p, labeled rectangles become buttons. Export by copy, insert at the editor cursor or save as .html. No AI, no network — nothing leaves the device.\n\n## Usage\nInstall, then tap the **Sketch2Code** icon in the sidebar (or run `Sketch2Code: open`), pick a viewport and sketch.\n\n## Português\n**Sketch2Code**: desenhe o esboço de uma interface e exporte HTML + CSS responsivo e limpo — sem IA, sem rede, tudo fica no aparelho.",
-      "changelogs": "### 1.0.0\n- Initial release: canvas tools, shape properties, viewport presets, responsive HTML+CSS export (copy / insert / save)",
+      "changelogs": "### 1.1.0\n- **Bigger drawing area**: the HTML/CSS output panel is now collapsible (tap «Show code») so the canvas fills the window; the stage auto-fits up to 2× on large screens.\n- **Visible strokes**: shapes draw at their real pixel thickness (matching the generated CSS border 1:1) and the default stroke width is now 3 — no more hairline sketches.\n- Canvas re-fits on window rotation/resize.\n\n### 1.0.0\n- Initial release: canvas tools, shape properties, viewport presets, responsive HTML+CSS export (copy / insert / save).",
       "author": {
-        "name": "Xcoder Team",
+        "name": "Carsai Mozambique",
         "github": "carsaimz"
       },
       "author_verified": true,
@@ -1259,11 +1259,11 @@
     {
       "id": "xcoder.icon-studio",
       "name": "Icon Studio",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Draw icons on a pixel grid (16–64 viewBox, transparent or solid background) and export clean minimal **SVG**: rectangle, circle, line, polygon (tap points → Finish) and freehand stroke, with fill/stroke controls, undo, a multi-size preview (16/24/48 px) and export by copy, insert at the editor cursor or save as .svg. No AI, no network — nothing leaves the device.\n\n## Usage\nInstall, then tap the **Icon Studio** icon in the sidebar (or run `Icon Studio: open`), draw on the grid and export.\n\n## Português\n**Icon Studio**: desenhe ícones numa grelha e exporte SVG limpo e mínimo — sem IA, sem rede, tudo fica no aparelho.",
-      "changelogs": "### 1.0.0\n- Initial release: grid canvas, shape tools, polygon/freehand, multi-size preview, SVG export (copy / insert / save)",
+      "changelogs": "### 1.1.0\n- **Fixed: nothing appeared on the canvas.** Shapes were drawn with a compounded zoom² scale off-canvas — the fix makes every rectangle, circle, line, polygon and freehand stroke visible immediately.\n- **Bigger drawing area**: the grid now auto-fits the whole window (grid size 16–64), and the SVG output panel is collapsible (tap «Code & preview»).\n- Crisper preview (`image-rendering: pixelated`) and canvas re-fit on rotation/resize.\n\n### 1.0.0\n- Initial release: grid editor with rect/circle/line/polygon/freehand tools, live SVG code and 16/24/48px previews.",
       "author": {
-        "name": "Xcoder Team",
+        "name": "Carsai Mozambique",
         "github": "carsaimz"
       },
       "author_verified": true,

@@ -2,11 +2,11 @@
   "id": "xcoder.inspector",
   "name": "Inspector",
   "main": "main.js",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "icon": "icon.png",
   "readme": "readme.md",
   "author": {
-    "name": "Xcoder Team",
+    "name": "Carsai Mozambique",
     "github": "carsaimz"
   },
   "license": "MIT",
